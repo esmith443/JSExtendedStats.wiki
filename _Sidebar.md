@@ -3,7 +3,7 @@
 **Getting Started**
 - [🏠 Home](Home)
 - [🚀 Installation](Installation)
-- [🔧 Post-Installation Setup](Installation#post-installation-setup)
+- [🔧 Post-Installation Setup](Installation#-post-installation-setup)
 
 **Configuration**
 - [📝 Environment Variables](Environment-Variables)
