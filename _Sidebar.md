@@ -19,4 +19,3 @@
 - [📋 Requirements](Home#-requirements)
 - [🎨 Theme Customization](Home#-theme-customization)
 - [🔒 Security Features](Home#-security-features)
-- [🏗️ Tech Stack](%EF%B8%8F-tech-stack)
