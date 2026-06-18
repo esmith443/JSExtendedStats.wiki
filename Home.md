@@ -1,4 +1,4 @@
-# Welcome to JSExtendedStats Wiki
+# JSExtendedStats Wiki
 
 > **A modern, feature-rich leaderboard system for Rust game servers**
 
@@ -9,38 +9,55 @@ Built specifically for Pterodactyl Panel deployment with full theme customizatio
 ## 📦 What's Included
 
 - **Node.js Leaderboard Application** - Complete web interface with admin panel
-- **Rust Server Plugin** - Tracks and sends player stats to the API
+- **Rust Server Plugin (v3.0.2)** - High-performance stats tracking with failure recovery
 - **Database Schema** - Pre-configured MySQL tables
 - **Console Management Tools** - Built-in commands for server administration
+- **Real-time Monitoring** - WebSocket support for live updates
 
 ---
 
-## 🎮 Features
+## ✨ Key Features
 
-### Core Features
-- **Comprehensive Player Statistics** - Track kills, deaths, K/D ratio, headshots, accuracy, gathering, raiding, explosives, resources, animals, NPCs, and much more
-- **Multi-Server Support** - Manage and track stats across multiple Rust servers from one dashboard
-- **Real-Time Updates** - REST API integration with automatic stat synchronization
-- **Pterodactyl Native** - Built specifically for Pterodactyl Panel with console command support
+### Web Application
+- **Multi-server Support** - Track stats across unlimited Rust servers
+- **Admin Panel** - Dashboard, server management, theme customization
+- **Full Theme Control** - 29 customizable colors, export/import themes
+- **Custom Branding** - Upload logos, favicons, background images
+- **Real-time Updates** - WebSocket integration for live data
+- **Security** - bcrypt password hashing, rate limiting, CSRF protection
+- **Responsive Design** - Works on desktop and mobile
 
-### Admin Panel
-- **Dashboard** - View top players and server statistics at a glance
-- **Server Management** - Add, remove, and monitor multiple servers with heartbeat tracking
-- **Statistics Wiper** - Wipe stats per-server or globally via console or web interface
-- **Full Theme Customization** - 29 customizable color options with export/import functionality
-- **Custom Branding** - Upload logos, favicons, and background images
-- **Secure Authentication** - Bcrypt password hashing with interactive setup wizard
+---
 
-### Console Commands
-```bash
-help                      # Show all available commands
-list-servers              # List all registered Rust servers
-wipe <serverid>           # Wipe stats for a specific server
-hash-password <password>  # Generate bcrypt password hash
-change-admin-password     # Change admin password interactively
-setup-admin               # Reconfigure admin credentials
-stop                      # Stop the server gracefully
-```
+## 📊 Tracked Statistics
+
+### Combat
+- Kills, Deaths, K/D Ratio
+- Headshots, Hits
+- Bullets Fired, Arrows Fired
+
+### Resources
+- Wood, Stone, Metal Ore/Fragments
+- Sulfur Ore, High Quality Metal
+
+### Entities
+- Barrels Destroyed
+- Animals Killed
+- NPCs Killed (Scientists, Zombies, etc.)
+- Bradley APC Kills
+- Patrol Helicopter Kills
+
+### Explosives & Raiding
+- Satchel Charges, C4, Grenades
+- Molotovs, Beancans
+- Rockets, MLRS
+
+### Looting
+- Supply Drops Looted
+- Hackable Crates Looted
+
+### Other
+- Playtime (seconds connected)
 
 ---
 
@@ -48,72 +65,61 @@ stop                      # Stop the server gracefully
 
 - **Pterodactyl Panel** with Node.js egg (v18.0.0+)
 - **MySQL** 5.7+ or **MariaDB** 10.3+
-- **Rust server** (plugin included with JSExtendedStats)
+- **Rust Server** with Oxide/uMod installed
+- **512MB RAM minimum** (1GB recommended for web app)
 
 ---
 
 ## 🚀 Quick Start
 
-1. **[Installation Guide](Installation)** - Complete setup instructions for Pterodactyl
-2. **[Nginx Setup](Nginx-Setup)** - Configure reverse proxy for custom domains
-3. **[Environment Variables](Environment-Variables)** - Configure your `.env` file
-4. **[API Integration](API-Integration)** - Connect your Rust server plugin
-5. **[Troubleshooting](Troubleshooting)** - Common issues and solutions
+1. **[Installation Guide](Installation)** - Set up the web application
+2. **[Rust Plugin Setup](Rust-Plugin)** - Install and configure the plugin
+3. **[Environment Variables](Environment-Variables)** - Configure your .env file
+4. **[Nginx Setup](Nginx-Setup)** - (Optional) Set up reverse proxy with custom domain
+5. **[API Integration](API-Integration)** - Connect your Rust servers
+6. **[Troubleshooting](Troubleshooting)** - Common issues and solutions
 
 ---
 
-## 🎨 Theme Customization
+## 🔗 Quick Links
 
-Access **Admin > Theme** to customize 29 color options:
-
-- **Background Gradients** - Main page background colors
-- **Card Colors** - Background and border colors for cards
-- **Text Colors** - Primary, secondary, and muted text
-- **Navigation** - Navbar and sidebar backgrounds
-- **Stat Badges** - Kills, Deaths, K/D ratio gradient colors
-- **Tables** - Header background and row hover colors
-- **Tabs** - Active, inactive, and hover colors
-- **Buttons** - Primary gradient colors
-- **Player Cards** - Profile card gradient colors
-- **Status Colors** - Success, danger, warning, info indicators
-
-**Export/Import** - Share themes between installations or backup your customizations
+- **Admin Panel**: `http://your-ip:3000/admin/login`
+- **API Endpoint**: `http://your-ip:3000/api/update`
+- **Documentation**: You're reading it!
 
 ---
 
-## 🔒 Security Features
+## 📖 Wiki Pages
 
-- **Bcrypt Password Hashing** - Admin passwords hashed with bcrypt (12 rounds)
-- **Session Management** - Secure session handling with express-session
-- **Rate Limiting** - Configurable rate limiting on login and API endpoints
-- **API Authentication** - Secret key validation for all stat updates
-- **CORS Protection** - Configurable allowed origins
-- **SQL Injection Protection** - Parameterized queries with mysql2
-- **XSS Protection** - Input validation and sanitization
+### Getting Started
+- **[Installation](Installation)** - Complete setup guide
+- **[Environment Variables](Environment-Variables)** - Configuration reference
+- **[Nginx Setup](Nginx-Setup)** - Reverse proxy configuration
 
----
+### Rust Plugin
+- **[Rust Plugin Setup](Rust-Plugin)** - Complete plugin documentation
+- **[API Integration](API-Integration)** - Server connection guide
 
-## 🏗️ Tech Stack
-
-- **Backend**: Node.js 18+, Express.js
-- **Database**: MySQL 5.7+ / MariaDB 10.3+
-- **Frontend**: EJS templating, Bootstrap 5, Socket.IO
-- **Security**: bcrypt, express-session, express-rate-limit
-- **Data Tables**: DataTables for leaderboard display
-- **Real-time**: Socket.IO for WebSocket support
+### Help
+- **[Troubleshooting](Troubleshooting)** - Common issues and solutions
+- **[Console Commands](Console-Commands)** - Command reference
 
 ---
 
-## 🤝 Support
+## 💡 Support
 
-For issues, questions, or feature requests, contact:
-- **Website**: [https://emma-tech.net](https://emma-tech.net)
-- **Project**: JSExtendedStats v3.0.0
+For issues or questions:
+1. Check **[Troubleshooting](Troubleshooting)** page
+2. Review your configuration against **[Environment Variables](Environment-Variables)**
+3. Enable "Advanced Logging" in plugin config for debugging
+4. Check Pterodactyl console for error messages
 
 ---
 
-## 🎯 Credits
+## 📄 License
 
-**Powered by Emma-Tech**
+JSExtendedStats v3.0.2
+Created by Emma Smith
+Website: https://emma-tech.net
 
-Built for Pterodactyl Panel | Node.js, Express & MySQL
+This software is provided as-is for use with Rust game servers.
