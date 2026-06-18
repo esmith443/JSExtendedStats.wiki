@@ -1,76 +1,85 @@
 # Installation
 
-Step-by-step guide for installing JSExtendedStats on Pterodactyl Panel.
+Install JSExtendedStats on Pterodactyl Panel.
 
 ## Prerequisites
 
-- Pterodactyl Panel with Node.js egg installed
-- MySQL database created
-- SFTP access to your server
+- Pterodactyl Panel with Node.js egg
+- MySQL database access
+- SFTP credentials
 
 ## Step 1: Upload Files
 
-### Option A: File Manager (Small Files)
-1. Go to your Pterodactyl server
-2. Click **Files** → **Upload**
-3. Upload all files from the project
+**Using SFTP (Recommended)**:
+1. Get SFTP details: **Files** → **Launch SFTP**
+2. Connect with FileZilla or WinSCP
+3. Upload the entire `nodejs` folder contents to your server root
 
-### Option B: SFTP (Recommended)
-1. Get SFTP details from Pterodactyl (Files → SFTP Details)
-2. Connect using FileZilla or WinSCP
-3. Upload entire project folder
+**Using File Manager**:
+1. Go to **Files** in Pterodactyl
+2. Upload files one by one (slow for many files)
 
-## Step 2: Install Dependencies
+## Step 2: Create Database
 
-1. In Pterodactyl, go to **Startup** tab
-2. Set **Startup Command**:
-   ```
-   npm install && npm start
-   ```
-3. Click **Restart Server**
+In your MySQL server:
 
-The server will automatically install dependencies and start.
+```sql
+CREATE DATABASE ruststats CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'ruststats'@'%' IDENTIFIED BY 'your_secure_password';
+GRANT ALL PRIVILEGES ON ruststats.* TO 'ruststats'@'%';
+FLUSH PRIVILEGES;
+```
 
-## Step 3: Configure Environment
+## Step 3: Import Schema
 
-1. Go to **Startup** tab
-2. Set these environment variables:
+1. In Pterodactyl File Manager, open `database/schema.sql`
+2. Copy all contents
+3. Run in your MySQL database (phpMyAdmin or command line)
 
-| Variable | Value |
-|----------|-------|
-| `NODE_VERSION` | `18` or higher |
-| `PORT` | `3000` (or your preferred port) |
+This creates all required tables.
 
-## Step 4: Database Setup
+## Step 4: Configure Environment
 
-1. Import the database schema:
-   - In Pterodactyl File Manager, find `database.sql`
-   - Copy contents
-   - Run in your MySQL database (via phpMyAdmin or command line)
+1. In Pterodactyl File Manager, rename `.env.example` to `.env`
+2. Edit `.env` with your settings:
 
-2. Create database user:
-   ```sql
-   CREATE DATABASE leaderboard;
-   CREATE USER 'leaderboard'@'%' IDENTIFIED BY 'your_password';
-   GRANT ALL PRIVILEGES ON leaderboard.* TO 'leaderboard'@'%';
-   FLUSH PRIVILEGES;
-   ```
+```env
+NODE_ENV=production
+PORT=3000
 
-## Step 5: Verify Installation
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=ruststats
+DB_PASSWORD=your_secure_password
+DB_NAME=ruststats
 
-1. Start the server in Pterodactyl
-2. Check console for:
-   ```
-   Server running on port 3000
-   Database connected successfully
-   ```
-3. Access your leaderboard at `http://your-ip:3000`
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=YourStrongPassword123
+
+SESSION_SECRET=generate_random_32_char_string_here
+```
+
+**Important**: Generate a random SESSION_SECRET (32+ characters)
+
+## Step 5: Start Server
+
+Pterodactyl automatically installs dependencies and starts the server when you click **Restart**.
+
+The panel runs:
+1. `npm install` (installs dependencies)
+2. `npm start` (starts server via `node src/server.js`)
+
+## Step 6: Verify
+
+Check console for:
+```
+✓ Database connected successfully
+✓ Server running on port 3000
+```
+
+Access: `http://your-ip:3000`
 
 ## Next Steps
 
-- [Configure](Configuration) your settings
-- [Install Rust Plugin](Rust-Plugin) to start tracking stats
-
-## Troubleshooting
-
-If installation fails, see [Troubleshooting](Troubleshooting).
+- [Configure](Configuration) additional settings
+- [Install Rust Plugin](Rust-Plugin) to track stats
