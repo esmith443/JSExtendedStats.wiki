@@ -1,9 +1,5 @@
 # Rust Plugin Setup
 
-> **JSExtendedStats v3.0.2** - High-performance statistics tracking plugin for Rust servers with Oxide/uMod
-
-This plugin tracks 40+ player statistics and sends them to your JSExtendedStats web application via API.
-
 ---
 
 ## 📋 Requirements
@@ -234,50 +230,6 @@ JSExtendedStats v3.0.2 Status:
 - Queue Size: 247 events
 - Status: Active
 ```
-
----
-
-## 📊 Tracked Statistics
-
-### Combat (8 stats)
-- **Kills** - Player kills
-- **Deaths** - Player deaths
-- **Headshots** - Headshot kills
-- **Hits** - Total hits on other players
-- **Bullets Fired** - Gunfire projectiles
-- **Arrows Fired** - Bow/crossbow projectiles
-
-### Resources (7 stats)
-- **Wood** - Wood gathered
-- **Stone** - Stone gathered
-- **Metal Ore** - Metal ore gathered
-- **Metal Fragments** - Metal fragments gathered
-- **Sulfur Ore** - Sulfur ore gathered
-- **High Quality Metal** - HQM gathered
-
-### Entities (6 stats)
-- **Barrels Destroyed** - Barrels broken
-- **Animals Killed** - Wildlife kills (chicken, boar, stag, wolf, bear, polar bear)
-- **NPCs Killed** - Scientists, zombies, tunnel dwellers
-- **Bradley APC Kills** - Bradley APC destroyed
-- **Patrol Helicopter Kills** - Patrol heli destroyed
-
-### Explosives (7 stats)
-- **Satchel Charges** - Satchels thrown
-- **C4** - Timed explosives placed
-- **Grenades** - F1/Beancan grenades thrown
-- **Molotovs** - Molotov cocktails thrown
-- **Rockets** - Rocket launcher rockets fired
-- **MLRS** - MLRS rockets fired
-
-### Looting (2 stats)
-- **Supply Drops Looted** - Airdrops looted (event: `drops`)
-- **Hackable Crates Looted** - Hackable crates opened (event: `hackable`)
-
-### Other (1 stat)
-- **Playtime** - Total seconds connected to server
-
-**Total: 40+ statistics tracked**
 
 ---
 
