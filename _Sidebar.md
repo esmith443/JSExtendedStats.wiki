@@ -1,20 +1,16 @@
-## 📖 Documentation
+**JSExtendedStats Wiki**
 
 **Getting Started**
-- [🏠 Home](Home)
-- [🚀 Installation](Installation)
-- [🔧 Post-Installation Setup](Installation#-post-installation-setup)
+- [Home](Home)
+- [Installation](Installation)
+- [Configuration](Configuration)
 
-**Configuration**
-- [📝 Environment Variables](Environment-Variables)
-- [🌐 Nginx Setup](Nginx-Setup)
-- [📊 API Integration](API-Integration)
-- [🛠️ Rust Plugin](Rust-Plugin)
+**Components**
+- [Rust Plugin](Rust-Plugin)
 
-**Help**
-- [🛠️ Troubleshooting](Troubleshooting)
+**Support**
+- [Troubleshooting](Troubleshooting)
 
----
 
 **Quick Links**
 - [📋 Requirements](Home#-requirements)
