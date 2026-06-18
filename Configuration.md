@@ -1,51 +1,67 @@
 # Configuration
 
-Configure JSExtendedStats for your server.
+Configure JSExtendedStats settings.
 
-## Web Application Config
+## Web Application (.env)
 
-Edit `.env` file in Pterodactyl File Manager:
+Edit `.env` in Pterodactyl File Manager:
 
 ```env
-# Database
-DB_HOST=localhost
-DB_USER=leaderboard
-DB_PASSWORD=your_password
-DB_NAME=leaderboard
+# Environment (production or development)
+NODE_ENV=production
 
-# Server
+# Server port
 PORT=3000
-SECRET_KEY=generate_random_string_here
 
-# Admin (First-time setup)
+# Trust proxy if behind nginx
+TRUST_PROXY=false
+
+# Database connection
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=ruststats
+DB_PASSWORD=your_password
+DB_NAME=ruststats
+DB_CONNECTION_LIMIT=10
+
+# Admin credentials
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=changeme123
+ADMIN_PASSWORD=YourSecurePassword123
 
-# Server Info
-SERVER_NAME=My Rust Server
-SERVER_ID=1
+# Session security (MUST be 32+ characters)
+SESSION_SECRET=your_random_32_character_secret_key
+
+# CORS allowed origins (comma separated)
+ALLOWED_ORIGINS=http://localhost:3000,http://yourdomain.com
+
+# Rate limiting
+RATE_LIMIT_WINDOW_MS=60000
+RATE_LIMIT_MAX_REQUESTS=100
+
+# Steam API (optional, for avatars)
+STEAM_API_KEY=your_steam_api_key_here
 ```
 
-### Important Settings
+### Key Settings
 
-**DB_HOST**: Your MySQL server IP (usually `localhost`)
-**DB_USER**: Database username
-**DB_PASSWORD**: Database password
-**DB_NAME**: Database name
-
-**SECRET_KEY**: Random string for security (min 32 characters)
+**NODE_ENV**: Set to `production` for live servers
 **PORT**: Web server port (default: 3000)
+**TRUST_PROXY**: Set `true` if behind nginx/reverse proxy
 
-**ADMIN_USERNAME/PASSWORD**: Login credentials (change after first login!)
+**DB_NAME**: Must be `ruststats` (matches schema)
+**DB_HOST**: Usually `localhost` or your MySQL IP
+
+**SESSION_SECRET**: Generate random 32+ character string
+**ADMIN_USERNAME/PASSWORD**: Your admin login
 
 ## Rust Plugin Config
 
-After installing the plugin, edit `oxide/config/JSExtendedStats.json`:
+After plugin loads, edit `oxide/config/JSExtendedStats.json`:
 
 ```json
 {
-  "ApiURL": "http://your-leaderboard-ip:3000/api/update",
-  "SecretKey": "same_as_web_app_secret_key",
+  "ApiURL": "http://your-server-ip:3000/api/update",
+  "SecretKey": "your_secret_key",
   "ServerID": "1",
   "Count suicide kills": false,
   "Count environment kills": false,
@@ -57,43 +73,45 @@ After installing the plugin, edit `oxide/config/JSExtendedStats.json`:
 
 ### Plugin Settings
 
-**ApiURL**: Your leaderboard API endpoint
-**SecretKey**: Must match web app SECRET_KEY
-**ServerID**: Unique ID for this Rust server (1, 2, 3...)
+**ApiURL**: Your web app URL + `/api/update`
+**SecretKey**: Get from database `ruststats_config` table
+**ServerID**: Unique ID per Rust server (1, 2, 3...)
 
-**Count suicide kills**: Track suicide deaths
-**Count environment kills**: Track environmental deaths (fall damage, etc.)
-**UntrackedPlayerIds**: List of Steam64 IDs to ignore (admins)
+**Count suicide kills**: Track player suicides
+**Count environment kills**: Track fall damage, drowning, etc.
+**UntrackedPlayerIds**: Steam64 IDs to ignore (admins)
 
-**Advanced Logging**: Enable debug logging
-**Wipe Stats Table On New Save**: Auto-clear stats on server wipe
+**Advanced Logging**: Debug mode (verbose console output)
+**Wipe Stats Table On New Save**: Auto-clear stats on wipe
+
+## Finding Secret Key
+
+The secret key is in your database:
+
+```sql
+SELECT secretkey FROM ruststats_config;
+```
+
+Default is: `CHANGE_ME_ON_FIRST_INSTALL`
+
+**Change it** via admin panel or SQL:
+```sql
+UPDATE ruststats_config SET secretkey='your_new_secret' WHERE id=1;
+```
 
 ## Multi-Server Setup
 
-To track multiple Rust servers:
+Track multiple Rust servers:
 
-1. Each server needs unique **ServerID** in plugin config
-2. Use same **ApiURL** and **SecretKey** for all
-3. Web app automatically handles multiple servers
+**Server 1**: `"ServerID": "1"`
+**Server 2**: `"ServerID": "2"`
+**Server 3**: `"ServerID": "3"`
 
-Example:
-- Server 1: `"ServerID": "1"`
-- Server 2: `"ServerID": "2"`
-- Server 3: `"ServerID": "3"`
-
-## Security
-
-1. **Change admin password** after first login
-2. **Generate random SECRET_KEY** (use password generator)
-3. **Don't expose database** to internet
-4. **Use strong database password**
+All use same `ApiURL` and `SecretKey`.
 
 ## Applying Changes
 
 **Web App**: Restart server in Pterodactyl
-**Rust Plugin**: Type `o.reload JSExtendedStats` in Rust console
+**Rust Plugin**: `o.reload JSExtendedStats` in console
 
-## Next Steps
-
-- [Install Rust Plugin](Rust-Plugin) if not done
-- Access admin panel at `http://your-ip:3000/admin`
+**IMPORTANT**: After changing `.env`, you MUST restart the Pterodactyl server.
