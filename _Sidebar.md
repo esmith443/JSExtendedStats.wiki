@@ -7,6 +7,7 @@
 
 **Components**
 - [Rust Plugin](Rust-Plugin)
+- [Console Commands](Console-Commands)
 
 **Support**
 - [Troubleshooting](Troubleshooting)
