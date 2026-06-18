@@ -10,9 +10,3 @@
 
 **Support**
 - [Troubleshooting](Troubleshooting)
-
-
-**Quick Links**
-- [📋 Requirements](Home#-requirements)
-- [🎨 Theme Customization](Home#-theme-customization)
-- [🔒 Security Features](Home#-security-features)
