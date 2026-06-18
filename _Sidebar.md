@@ -9,7 +9,7 @@
 - [📝 Environment Variables](Environment-Variables)
 - [🌐 Nginx Setup](Nginx-Setup)
 - [📊 API Integration](API-Integration)
-
+- [🛠️ Rust Plugin](Rust-Plugin)
 **Help**
 - [🛠️ Troubleshooting](Troubleshooting)
 
