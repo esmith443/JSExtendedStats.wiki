@@ -17,7 +17,7 @@ Install JSExtendedStats on Pterodactyl Panel.
 
 **Using File Manager**:
 1. Go to **Files** in Pterodactyl
-2. Upload files one by one (slow for many files)
+2. Upload files (slow for many files)
 
 ## Step 2: Create Database
 
@@ -40,8 +40,8 @@ This creates all required tables.
 
 ## Step 4: Configure Environment
 
-1. In Pterodactyl File Manager, rename `.env.example` to `.env`
-2. Edit `.env` with your settings:
+1. Rename `.env.example` to `.env`
+2. Edit `.env` with database settings:
 
 ```env
 NODE_ENV=production
@@ -53,33 +53,58 @@ DB_USER=ruststats
 DB_PASSWORD=your_secure_password
 DB_NAME=ruststats
 
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=YourStrongPassword123
-
 SESSION_SECRET=generate_random_32_char_string_here
 ```
 
-**Important**: Generate a random SESSION_SECRET (32+ characters)
+**Important**:
+- Generate a random SESSION_SECRET (32+ characters)
+- Do NOT set ADMIN_USERNAME or ADMIN_PASSWORD yet (first-time setup handles this)
 
 ## Step 5: Start Server
 
-Pterodactyl automatically installs dependencies and starts the server when you click **Restart**.
+Click **Restart** in Pterodactyl.
 
-The panel runs:
-1. `npm install` (installs dependencies)
-2. `npm start` (starts server via `node src/server.js`)
+The server will:
+1. Install dependencies automatically
+2. Detect no admin credentials
+3. Prompt you to create admin account
 
-## Step 6: Verify
+## Step 6: First-Time Admin Setup
 
-Check console for:
+In Pterodactyl console, you'll see:
+
 ```
-✓ Database connected successfully
-✓ Server running on port 3000
+╔════════════════════════════════════════════════════════════╗
+║          JSExtendedStats - First Time Setup               ║
+║                  by Emma Smith                             ║
+╚════════════════════════════════════════════════════════════╝
+
+Welcome! It looks like this is your first time running
+JSExtendedStats. Let's set up your admin credentials.
+```
+
+Type in console:
+1. **Enter admin username** (min 3 characters)
+2. **Enter admin password** (min 8 characters)
+3. **Confirm password**
+
+The password is automatically hashed with bcrypt and saved to `.env`.
+
+## Step 7: Verify
+
+After setup, console shows:
+```
+✅ Setup Complete!
+✅ Database connected successfully
+✅ Server running on port 3000
 ```
 
 Access: `http://your-ip:3000`
 
+Login at: `http://your-ip:3000/admin/login`
+
 ## Next Steps
 
-- [Configure](Configuration) additional settings
+- [Configuration](Configuration) for advanced settings
 - [Install Rust Plugin](Rust-Plugin) to track stats
+- [Console Commands](Console-Commands) for management
