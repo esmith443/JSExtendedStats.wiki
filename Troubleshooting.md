@@ -1,177 +1,226 @@
 # Troubleshooting
 
-Common issues and solutions.
+Common issues and fixes.
 
 ## Web Application Issues
 
 ### Server Won't Start
 
-**Error**: `npm: command not found`
-**Fix**: Install Node.js egg in Pterodactyl. Go to Startup → Set `NODE_VERSION` to `18`.
+**Console**: `Error: Cannot find module 'express'`
+**Fix**: Pterodactyl auto-installs dependencies. Restart server.
 
-**Error**: `Cannot find module 'express'`
-**Fix**: Dependencies not installed. Change startup command to:
-```
-npm install && npm start
-```
+**Console**: `Port 3000 already in use`
+**Fix**: Change PORT in `.env` file, then restart.
 
-**Error**: `Port 3000 already in use`
-**Fix**: Change PORT in environment variables or kill existing process.
+**Console**: `SESSION_SECRET must be at least 32 characters`
+**Fix**: Edit `.env`, set SESSION_SECRET to 32+ random characters.
 
 ### Database Connection Failed
 
-**Error**: `Access denied for user`
+**Error**: `Access denied for user 'ruststats'@'...'`
 **Fix**:
 1. Check DB_USER and DB_PASSWORD in `.env`
-2. Verify MySQL user has permissions:
-   ```sql
-   GRANT ALL PRIVILEGES ON leaderboard.* TO 'user'@'%';
-   ```
+2. Verify MySQL grants:
+```sql
+GRANT ALL PRIVILEGES ON ruststats.* TO 'ruststats'@'%';
+FLUSH PRIVILEGES;
+```
 
-**Error**: `Unknown database 'leaderboard'`
-**Fix**: Import `database.sql` into MySQL first.
+**Error**: `Unknown database 'ruststats'`
+**Fix**: Import `database/schema.sql` into MySQL.
 
-**Error**: `Can't connect to MySQL server`
+**Error**: `connect ECONNREFUSED`
 **Fix**:
-1. Check DB_HOST is correct
-2. Verify MySQL is running
-3. Check firewall allows connection
+- Check MySQL is running
+- Verify DB_HOST (usually `localhost`)
+- Check DB_PORT (default: 3306)
 
-### Can't Login to Admin
+### Can't Login
 
-**Error**: Invalid username/password
+**Error**: Invalid credentials
 **Fix**:
-1. Check `.env` for ADMIN_USERNAME and ADMIN_PASSWORD
-2. Restart server after changing
-3. Password is hashed on first run - use exact value from `.env`
+1. Check ADMIN_USERNAME and ADMIN_PASSWORD in `.env`
+2. Restart Pterodactyl server
+3. Password is set on first startup
+
+**Reset admin password**:
+```sql
+UPDATE ruststats_config SET admin_password_hash = 'new_hash';
+```
+Or run `npm run hash-password` locally.
 
 ### Stats Not Updating
 
+**Check**: Plugin status on Rust server
+```
+jsstatstatus
+```
+
 **Fix**:
-1. Check Rust plugin is loaded: `o.plugins`
-2. Verify `jsstatstatus` shows "ACTIVE"
-3. Check API endpoint is reachable from Rust server
-4. Run `jsstatsave` to force send data
+1. Verify plugin shows "ACTIVE"
+2. Check `ApiURL` in plugin config
+3. Run `jsstatsave` to force send
+4. Check web app console for errors
 
 ## Rust Plugin Issues
 
 ### Plugin Not Loading
 
-**Error**: Plugin file not found
-**Fix**: Upload to `oxide/plugins/JSExtendedStats.cs`
-
-**Error**: Compilation errors
+**Console**: No message about JSExtendedStats
 **Fix**:
-1. Ensure Oxide/uMod is up to date
-2. Check file isn't corrupted
-3. Re-download plugin file
+- Check file is in `oxide/plugins/JSExtendedStats.cs`
+- Verify Oxide is installed: `o.version`
+- Check for compile errors in console
 
 ### Plugin Inactive
 
-**Status**: "Plugin loaded but inactive"
+**Console**: "loaded but inactive - configure..."
 **Fix**:
 1. Edit `oxide/config/JSExtendedStats.json`
-2. Set `ApiURL` and `SecretKey`
+2. Set correct `ApiURL` and `SecretKey`
 3. Reload: `o.reload JSExtendedStats`
+
+**Verify config**:
+```
+jsstatstatus
+```
 
 ### Stats Not Sending
 
-**Check**: Run `jsstatstatus`
-**Shows**: Queued Events > 0 but not sending
+**Check**: `jsstatstatus` shows queued events > 0
 **Fix**:
-1. Check `ApiURL` is correct
-2. Verify SECRET_KEY matches web app
-3. Enable Advanced Logging: `"Advanced Logging": true`
-4. Check Rust server console for API errors
+1. Verify `ApiURL` is correct (must end with `/api/update`)
+2. Check `SecretKey` matches database
+3. Test connection from Rust server:
+```
+curl http://your-ip:3000/api/update
+```
+4. Check firewall isn't blocking
 
-**Check**: Heartbeat failing
+**Enable debug**:
+```json
+"Advanced Logging": true
+```
+Reload plugin, check console for API errors.
+
+### Heartbeat Failed
+
+**Console**: `Heartbeat failed. Error Code: XXX`
 **Fix**:
-1. Web app must be running
-2. URL must be accessible from Rust server IP
-3. Check firewall isn't blocking
+- Web app must be running
+- URL must be accessible from Rust server
+- Check PORT matches (default: 3000)
+- Verify firewall allows incoming
 
-### Events Tracked But Not On Leaderboard
+**Test manually**:
+```
+curl -X POST http://your-ip:3000/api/heartbeat?secret=YOUR_SECRET&server=1
+```
 
+## Configuration Issues
+
+### Wrong Database Name
+
+**Error**: Schema creates `ruststats` but .env uses different name
+**Fix**: Use `DB_NAME=ruststats` in `.env` file.
+
+### Secret Key Mismatch
+
+**Error**: Plugin sends data but web app rejects
 **Fix**:
-1. Check `ServerID` in plugin matches web app
-2. Verify database contains data:
-   ```sql
-   SELECT * FROM stats ORDER BY id DESC LIMIT 10;
-   ```
-3. Check web app console for errors
-4. Clear browser cache
+1. Get key from database:
+```sql
+SELECT secretkey FROM ruststats_config;
+```
+2. Use EXACT same key in plugin config
+3. Keys are case-sensitive
+
+### Multiple Servers Same ServerID
+
+**Issue**: Duplicate stats
+**Fix**: Each Rust server needs unique `ServerID`:
+- Server 1: `"ServerID": "1"`
+- Server 2: `"ServerID": "2"`
 
 ## Performance Issues
 
 ### High Memory Usage
 
 **Web App**:
-1. Reduce `MAX_QUEUE_SIZE` in code (default: 10000)
-2. Increase API send frequency (reduce from 60s)
+- Normal for Node.js
+- 512MB-1GB is expected
 
 **Plugin**:
-1. Clear old tracking data on wipe
-2. Set `"Wipe Stats Table On New Save": true`
+- Disable Advanced Logging
+- Check queue: `jsstatstatus`
+- If queue > 1000, check API connection
 
-### Slow Leaderboard Loading
-
-**Fix**:
-1. Add database indexes (done in schema)
-2. Reduce tracked stats in plugin
-3. Archive old data periodically
-
-### Plugin Lag on Rust Server
+### Slow Leaderboard
 
 **Fix**:
-1. Disable `Advanced Logging`
-2. Reduce API send frequency
-3. Check queue isn't growing: `jsstatstatus`
+- Database has indexes (check schema)
+- Archive old player data
+- Increase server resources
 
 ## Network Issues
 
 ### Can't Access Leaderboard
 
-**Check**:
-1. Server is running in Pterodactyl
-2. Port is open in firewall
-3. Using correct IP:PORT
-4. Try `http://` not `https://`
+**Fix**:
+1. Check Pterodactyl server is running
+2. Verify PORT in `.env`
+3. Open firewall for PORT (default: 3000)
+4. Access: `http://server-ip:3000`
 
 ### API Connection Refused
 
+**From Rust Server**:
+```
+curl http://your-web-ip:3000
+```
+
 **Fix**:
-1. Check web app is running
-2. Verify PORT matches in URL
-3. Check firewall allows incoming connections
-4. Test from Rust server: `curl http://ip:3000`
+- Web app must be running
+- Check firewall allows connections
+- Verify PORT is correct
+- Test from Rust server's network
 
 ## Data Issues
 
-### Stats Reset Unexpectedly
+### Stats Reset on Wipe
 
-**Cause**: `Wipe Stats Table On New Save` enabled
-**Fix**: Set to `false` in plugin config
-
-### Duplicate Stats
-
-**Cause**: Multiple plugins or servers with same ServerID
-**Fix**: Ensure each Rust server has unique `ServerID`
+**Cause**: `"Wipe Stats Table On New Save": true`
+**Fix**: Set to `false` in plugin config.
 
 ### Missing Players
 
-**Check**: `UntrackedPlayerIds` in plugin config
-**Fix**: Remove Steam64 IDs from ignore list
+**Cause**: In UntrackedPlayerIds list
+**Fix**: Remove Steam64 ID from:
+```json
+"UntrackedPlayerIds": []
+```
 
-## Still Having Issues?
+### Duplicate Stats
 
-1. Enable `Advanced Logging` in plugin
-2. Check Pterodactyl console logs
+**Cause**: Multiple servers with same ServerID
+**Fix**: Use unique ServerID per server.
+
+## Still Need Help?
+
+1. Enable `"Advanced Logging": true` in plugin
+2. Check Pterodactyl console
 3. Check Rust server console
-4. Verify all configs match between web app and plugin
+4. Run `jsstatstatus` on Rust server
+5. Check database has data:
+```sql
+SELECT * FROM ruststats_primary LIMIT 10;
+```
 
-**Common Mistakes**:
-- SECRET_KEY mismatch
-- Wrong ApiURL format (must include `/api/update`)
-- ServerID not unique
-- Database not imported
-- Wrong MySQL credentials
+## Common Mistakes
+
+- ❌ Wrong database name (must be `ruststats`)
+- ❌ ApiURL missing `/api/update`
+- ❌ SecretKey doesn't match database
+- ❌ ServerID not unique
+- ❌ SESSION_SECRET too short (need 32+ chars)
+- ❌ Firewall blocking PORT
