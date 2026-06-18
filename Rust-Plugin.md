@@ -1,39 +1,34 @@
-# Rust Plugin Installation
+# Rust Plugin
 
-Install the JSExtendedStats Oxide plugin on your Rust server.
-
-## Prerequisites
-
-- Rust server with Oxide/uMod installed
-- Leaderboard web app installed and running
+Install JSExtendedStats Oxide plugin on your Rust server.
 
 ## Installation
 
-### Step 1: Upload Plugin
+### Upload Plugin
 
-1. Locate `JSExtendedStats.cs` in project files
-2. Upload to your Rust server:
-   - **Path**: `oxide/plugins/`
-   - **Method**: SFTP or Pterodactyl File Manager
+1. Locate `JSExtendedStats.cs` in project `rust` folder
+2. Upload to Rust server: `oxide/plugins/JSExtendedStats.cs`
+   - Use SFTP or Pterodactyl File Manager
+3. Plugin auto-loads (check console)
 
-### Step 2: Verify Load
+### Verify Load
 
-1. Plugin loads automatically
-2. Check Rust server console for:
-   ```
-   Loaded plugin JSExtendedStats v3.2.0 by emma_smith
-   ```
+Console shows:
+```
+Loaded plugin JSExtendedStats v3.2.0 by emma_smith
+JSExtendedStats initialized and active
+```
 
-3. If you see error, check Oxide is installed correctly
+If you see "loaded but inactive", continue to configuration.
 
-### Step 3: Configure
+## Configuration
 
-Plugin creates config at `oxide/config/JSExtendedStats.json`:
+Plugin creates `oxide/config/JSExtendedStats.json`:
 
 ```json
 {
-  "ApiURL": "http://your-leaderboard-ip:3000/api/update",
-  "SecretKey": "your_secret_key_here",
+  "ApiURL": "http://your-ip:3000/api/update",
+  "SecretKey": "get_from_database",
   "ServerID": "1",
   "Count suicide kills": false,
   "Count environment kills": false,
@@ -43,96 +38,104 @@ Plugin creates config at `oxide/config/JSExtendedStats.json`:
 }
 ```
 
-**Required Settings**:
-- `ApiURL` - Your leaderboard API endpoint
-- `SecretKey` - Must match web app SECRET_KEY
-- `ServerID` - Unique number for this server
+### Required Settings
 
-See [Configuration](Configuration) for detailed settings.
+**ApiURL**: Your web app address + `/api/update`
+- Example: `http://123.45.67.89:3000/api/update`
+- Must include `/api/update` at the end
 
-### Step 4: Reload Plugin
+**SecretKey**: From database `ruststats_config` table
+- Run SQL: `SELECT secretkey FROM ruststats_config;`
+- Or check admin panel
 
-In Rust server console:
+**ServerID**: Unique number for this Rust server
+- Server 1 = `"1"`
+- Server 2 = `"2"`
+- Etc.
+
+### Reload Plugin
+
+After editing config:
 ```
 o.reload JSExtendedStats
 ```
 
-You should see:
+Should show:
 ```
 JSExtendedStats initialized and active
 ```
 
 ## Console Commands
 
-Admin commands (requires `jsextendedstats.admin` permission):
+Requires `jsextendedstats.admin` permission.
 
-**Check Status**:
+### Check Status
 ```
 jsstatstatus
 ```
-Shows queue size, tracked entities, and plugin status.
+Shows:
+- Queued events count
+- Tracked entities
+- Plugin active/inactive
 
-**Force Save**:
+### Force Send Data
 ```
 jsstatsave
 ```
 Immediately sends queued stats to API.
 
-**Clear Queue**:
+### Clear Queue
 ```
 jsstatclear
 ```
-Clears unsent stats (WARNING: loses data).
+**WARNING**: Deletes unsent stats.
 
 ## Permissions
 
-Grant admin access:
+Grant admin permission:
 ```
-o.grant user <username> jsextendedstats.admin
+o.grant user YourUsername jsextendedstats.admin
+o.grant group admin jsextendedstats.admin
 ```
 
-## Ignoring Players
+## Ignore Players
 
-To exclude players (like admins) from stats:
+Exclude admins/moderators from stats:
 
-1. Get their Steam64 ID
+1. Get Steam64 ID
 2. Add to config:
-   ```json
-   "UntrackedPlayerIds": [
-     76561198012345678,
-     76561198087654321
-   ]
-   ```
+```json
+"UntrackedPlayerIds": [
+  76561198012345678,
+  76561198087654321
+]
+```
 3. Reload plugin
 
-## Verification
+## Testing
 
-1. Join your Rust server
-2. Perform actions (kill, gather, loot)
-3. Check leaderboard updates
-4. Use `jsstatstatus` to see queued events
-
-## Updating Plugin
-
-1. Replace `JSExtendedStats.cs` with new version
-2. Reload: `o.reload JSExtendedStats`
-3. Check version: Plugin loads with version number
+1. Join Rust server
+2. Kill something, gather resources, loot a barrel
+3. Run `jsstatstatus` - see queued events
+4. Check web leaderboard for updates
+5. Run `jsstatsave` to force send
 
 ## Troubleshooting
 
-**Plugin not loading?**
-- Ensure Oxide/uMod is installed
-- Check file is in `oxide/plugins/`
-- Check server console for errors
+**Plugin inactive after reload?**
+- Check `ApiURL` is correct (include `/api/update`)
+- Verify `SecretKey` matches database
+- Enable `"Advanced Logging": true` for debug info
 
-**Stats not tracking?**
-- Run `jsstatstatus` - should show "ACTIVE"
-- Check `ApiURL` and `SecretKey` are correct
-- Enable `Advanced Logging` to see debug info
-
-**Stats not appearing on leaderboard?**
+**Stats not sending?**
+- Run `jsstatstatus` - check queue count
 - Verify web app is running
-- Check `ApiURL` is accessible from Rust server
-- Run `jsstatsave` to force send data
+- Test URL: `curl http://your-ip:3000`
+- Check firewall allows connection
+
+**Heartbeat failed?**
+- Web app must be accessible from Rust server
+- Check PORT matches
+- Verify no firewall blocking
 
 See [Troubleshooting](Troubleshooting) for more help.
